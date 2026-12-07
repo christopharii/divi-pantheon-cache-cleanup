@@ -4,8 +4,8 @@ A dashboard snippet for checking and removing empty Divi CSS cache directories o
 
 ## Requirements
 
-- WordPress with Divi active on Pantheon. The original snippet was tested with Divi 5.20.0.
-- Divi’s `wp-content/et-cache` points to the writable `/files/et-cache` directory.
+- WordPress with Divi active on Pantheon. The snippet supports the cache layouts used by Divi 4.27.9 and Divi 5.20.0.
+- Divi uses the writable `/files/et-cache` directory through either a direct `wp-content/et-cache` symlink or Pantheon’s `wp-content/uploads` symlink to `/files` with `et-cache` inside it.
 - A WordPress administrator account and the Code Snippets plugin for the installation steps below.
 
 ## Install and test

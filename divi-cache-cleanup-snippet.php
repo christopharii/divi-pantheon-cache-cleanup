@@ -118,16 +118,7 @@ JS
             wp_send_json_error( array( 'message' => 'Reload the Tools page and try again.' ), 403 );
         }
 
-        $link = WP_CONTENT_DIR . '/et-cache';
-        if (
-            ! defined( 'PANTHEON_ENVIRONMENT' )
-            || ! is_callable( array( 'ET_Core_PageResource', 'get_cache_directory' ) )
-            || ET_Core_PageResource::get_cache_directory() !== $link
-            || ! is_link( $link )
-            || realpath( $link ) !== self::ROOT
-            || ! is_dir( self::ROOT )
-            || ! is_writable( self::ROOT )
-        ) {
+        if ( ! self::has_writable_cache() ) {
             wp_send_json_error( array( 'message' => 'The expected writable Divi cache could not be verified.' ), 409 );
         }
 
@@ -175,6 +166,31 @@ JS
             'removed' => $state['removed'],
             'skipped' => $state['skipped'],
         ) );
+    }
+
+    private static function has_writable_cache() {
+        if (
+            ! defined( 'PANTHEON_ENVIRONMENT' )
+            || ! is_callable( array( 'ET_Core_PageResource', 'get_cache_directory' ) )
+        ) {
+            return false;
+        }
+
+        $cache = ET_Core_PageResource::get_cache_directory();
+        $direct_link = WP_CONTENT_DIR . '/et-cache';
+        $uploads_link = WP_CONTENT_DIR . '/uploads';
+
+        $known_path = ( $cache === $direct_link && is_link( $direct_link ) )
+            || ( $cache === $uploads_link . '/et-cache'
+                && is_link( $uploads_link )
+                && realpath( $uploads_link ) === dirname( self::ROOT )
+                && ! is_link( $cache ) );
+
+        return $known_path
+            && realpath( $cache ) === self::ROOT
+            && ! is_link( self::ROOT )
+            && is_dir( self::ROOT )
+            && is_writable( self::ROOT );
     }
 
     private static function job_key( $job ) {
